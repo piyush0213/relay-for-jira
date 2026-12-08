@@ -6,6 +6,8 @@ Every reassignment, vacation and team change loses context: the decision buried 
 
 Relay reads an issue's whole history (comments, changelog, links, mentions) and turns it into a **handoff brief**. It also watches a whole project for **context risk** before anyone leaves.
 
+**Demo video:** https://youtu.be/PiF32padoi0 · **Devpost:** https://devpost.com/software/relay-for-jira
+
 Built on Atlassian Forge for **Codegeist 2026** (Apps for Software Teams). It is a 100% "Runs on Atlassian" app: no external servers, no egress, no LLM API keys.
 
 ## What it does

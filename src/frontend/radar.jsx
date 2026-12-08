@@ -137,7 +137,6 @@ const Radar = () => {
     <Stack space="space.300">
       <Inline spread="space-between" alignBlock="center">
         <Stack space="space.050">
-          <Heading size="large">Relay · Context Radar</Heading>
           <Text color="color.text.subtle">{`Where context is thin, stuck or concentrated in one person across ${t.open} open issues in ${radar.projectKey}.`}</Text>
         </Stack>
         <Button onClick={load}>Rescan</Button>
@@ -165,7 +164,7 @@ const Radar = () => {
               {t.open > 0 && (
                 <Inline space="space.200" shouldWrap>
                   <Box xcss={section}>
-                    <HorizontalBarChart title="Context health" data={healthBands} xAccessor="issues" yAccessor="band" width={420} height={200} />
+                    <HorizontalBarChart title="Context health" data={healthBands} xAccessor="band" yAccessor="issues" colorAccessor="band" width={420} height={220} />
                   </Box>
                   {riskData.length > 0 && (
                     <Box xcss={section}>
