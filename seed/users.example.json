@@ -1,0 +1,6 @@
+{
+  "piyush": ["<accountId of the site admin>", "Alex Admin", "admin@example.com"],
+  "maya":   ["<accountId>", "Maya Chen", "maya@example.com"],
+  "sam":    ["<accountId>", "Sam Okafor", "sam@example.com"],
+  "arjun":  ["<accountId>", "Arjun Mehta", "arjun@example.com"]
+}

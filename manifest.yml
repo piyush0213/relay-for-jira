@@ -1,0 +1,143 @@
+modules:
+  jira:issuePanel:
+    - key: relay-issue-panel
+      resource: panel
+      resolver:
+        function: resolver
+      render: native
+      title: Relay · Context brief
+      icon: resource:assets;relay.svg
+  jira:projectPage:
+    - key: relay-context-radar
+      resource: radar
+      resolver:
+        function: resolver
+      render: native
+      title: Relay Context Radar
+      icon: resource:assets;relay.svg
+  trigger:
+    - key: relay-on-assigned
+      function: on-assigned
+      events:
+        - avi:jira:assigned:issue
+  rovo:agent:
+    - key: relay-agent
+      name: Relay
+      description: "Keeps context from getting lost when Jira work changes hands — handoff briefs, context risks and leave coverage plans."
+      icon: resource:assets;relay.svg
+      prompt: resource:agent-prompt;prompt.md
+      conversationStarters:
+        - Brief me on this issue before I take it over
+        - Which issues in this project are at risk of losing context?
+        - I'm going on leave next week. Who should cover my issues?
+        - Post a handoff brief on this issue
+      actions:
+        - get-handoff-brief
+        - find-context-risks
+        - plan-leave-coverage
+        - post-handoff-brief
+  rovo:mcp:
+    - key: relay-mcp
+      name: Relay context handoffs
+      tools:
+        - get-handoff-brief
+        - find-context-risks
+        - plan-leave-coverage
+        - post-handoff-brief
+  action:
+    - key: get-handoff-brief
+      name: Get handoff brief
+      function: action-get-brief
+      actionVerb: GET
+      description: "Returns the context brief for a Jira issue: decisions, unanswered questions, open blockers, who holds context, risks, a 0-100 context health score and next steps. Use when someone picks up or asks about an issue."
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: "The Jira issue key, for example PAY-12. Leave empty to use the issue the user is viewing."
+    - key: find-context-risks
+      name: Find context risks
+      function: action-context-risks
+      actionVerb: GET
+      description: "Scans a Jira project's open issues and returns those where context is at risk (blocked, unanswered questions, stale, ping-pong, single owner, thin spec), totals, and each person's leave impact."
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: "The Jira project key, for example PAY. Leave empty to use the current project."
+    - key: plan-leave-coverage
+      name: Plan leave coverage
+      function: action-leave-plan
+      actionVerb: GET
+      description: "For a person going on leave or changing teams, lists their open issues and suggests who should cover each one, preferring teammates who already have context. Flags cold-start issues."
+      inputs:
+        personName:
+          title: Person
+          type: string
+          required: true
+          description: "Name of the person going away as the user wrote it, or \"me\" for the current user."
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: "The Jira project key. Leave empty to use the current project."
+    - key: post-handoff-brief
+      name: Post handoff brief
+      function: action-post-handoff
+      actionVerb: CREATE
+      description: "Posts the context brief on a Jira issue as a comment, optionally @mentioning the person taking over. Only use when the user explicitly asks to post, share or hand off the brief."
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: "The Jira issue key. Leave empty to use the issue the user is viewing."
+        recipientName:
+          title: Recipient
+          type: string
+          required: false
+          description: "Name of the person taking over, who will be @mentioned. Optional."
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: on-assigned
+      handler: index.onAssigned
+    - key: action-get-brief
+      handler: index.actionGetBrief
+    - key: action-context-risks
+      handler: index.actionContextRisks
+    - key: action-leave-plan
+      handler: index.actionLeavePlan
+    - key: action-post-handoff
+      handler: index.actionPostHandoff
+resources:
+  - key: panel
+    path: src/frontend/panel.jsx
+  - key: radar
+    path: src/frontend/radar.jsx
+  - key: assets
+    path: assets
+  - key: agent-prompt
+    path: src/agent
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - storage:app
+app:
+  id: ari:cloud:ecosystem::app/2f846f50-6881-4e7a-a60b-e00d1aa4ff32
+  runtime:
+    name: nodejs24.x
+    memoryMB: 512
+    architecture: arm64
+  rovo:
+    tag: relay
+    description: "Context handoff briefs, context-risk radar and leave coverage plans for Jira"
+    keywords:
+      - handoff
+      - context
+      - leave-cover
+      - risk
