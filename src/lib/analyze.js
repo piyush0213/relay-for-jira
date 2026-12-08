@@ -36,10 +36,12 @@ const person = (u) => (u ? { accountId: u.accountId, displayName: u.displayName 
 export function buildBrief(issue, opts = {}) {
   const now = opts.now || Date.now();
   const f = issue.fields || {};
-  // Ignore comments written by apps (including Relay's own handoff briefs) so
-  // quoted questions and decisions are never double-counted.
+  // Ignore Relay's own handoff briefs (posted by the app, or by a user from the
+  // panel / Rovo) and other app comments, so quoted questions and decisions are
+  // never double-counted.
+  const isBrief = (c) => c.author?.accountType === 'app' || /Relay handoff brief/.test(adfToText(c.body).slice(0, 200));
   const comments = (f.comment?.comments || [])
-    .filter((c) => c.author?.accountType !== 'app')
+    .filter((c) => !isBrief(c))
     .sort((a, b) => new Date(a.created) - new Date(b.created));
   const appComments = (f.comment?.comments || []).length - comments.length;
   const histories = (issue.changelog?.histories || []).slice().sort((a, b) => new Date(a.created) - new Date(b.created));
